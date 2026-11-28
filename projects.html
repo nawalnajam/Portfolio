@@ -21,6 +21,7 @@ body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-ser
 h1,h2,h3{font-family:'Sora',sans-serif;font-weight:600;line-height:1.15;}
 a{color:inherit;text-decoration:none;}
 ul{list-style:none;}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
 .section-inner,.nav-inner{max-width:1140px;margin:0 auto;padding:0 32px;}
 .eyebrow{font-size:.85rem;color:var(--accent);letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px;}
 
@@ -29,23 +30,9 @@ ul{list-style:none;}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px;}
 
 /* ===== ANIMATED LOGO ===== */
-.logo{
-  font-family:'Sora',sans-serif;
-  font-size:1.1rem;
-  font-weight:700;
-  display:inline-flex;
-  align-items:center;
-  gap:2px;
-}
-.logo .word{
-  display:inline-flex;
-}
-.logo .word span{
-  display:inline-block;
-  opacity:0;
-  transform:translateY(-10px);
-  animation:letterDrop .38s ease forwards;
-}
+.logo{font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;display:inline-flex;align-items:center;gap:2px;}
+.logo .word{display:inline-flex;}
+.logo .word span{display:inline-block;opacity:0;transform:translateY(-10px);animation:letterDrop .38s ease forwards;}
 .logo .word:not(.accent-word) span:nth-child(1){animation-delay:.10s;}
 .logo .word:not(.accent-word) span:nth-child(2){animation-delay:.20s;}
 .logo .word:not(.accent-word) span:nth-child(3){animation-delay:.30s;}
@@ -57,16 +44,12 @@ ul{list-style:none;}
 .logo .accent-word span:nth-child(3){animation-delay:.95s;}
 .logo .accent-word span:nth-child(4){animation-delay:1.05s;}
 .logo .accent-word span:nth-child(5){animation-delay:1.15s;}
-
 @keyframes letterDrop{
   0%   { opacity:0; transform:translateY(-12px) scale(.75); }
   60%  { opacity:1; transform:translateY(3px) scale(1.08); }
   100% { opacity:1; transform:translateY(0) scale(1); }
 }
-.logo:hover .word span{
-  text-shadow:0 0 12px rgba(94,234,212,.7);
-  transition:text-shadow .3s ease;
-}
+.logo:hover .word span{text-shadow:0 0 12px rgba(94,234,212,.7);transition:text-shadow .3s ease;}
 
 .nav-links{display:flex;gap:32px;}
 .nav-links a{font-size:.95rem;color:var(--text-dim);transition:color .2s;}
@@ -88,75 +71,90 @@ section{padding:90px 0;border-bottom:1px solid var(--line);}
 footer{text-align:center;padding:26px;color:var(--text-dim);font-size:.85rem;}
 .nav-links a.active,.mobile-panel a.active{color:var(--accent);}
 
-/* PAGE HERO */
-.page-hero{padding:70px 0 40px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(94,234,212,.08),transparent 70%);}
+/* PAGE HERO — one orchestrated moment: title lines rise in, glow drifts */
+.page-hero{position:relative;overflow:hidden;padding:70px 0 40px;border-bottom:1px solid var(--line);}
+.page-hero::before{
+  content:"";position:absolute;width:520px;height:520px;top:-260px;left:50%;margin-left:-260px;
+  background:radial-gradient(circle,rgba(94,234,212,.16),transparent 65%);
+  animation:glowDrift 9s ease-in-out infinite alternate;pointer-events:none;
+}
+@keyframes glowDrift{from{transform:translateX(-140px);}to{transform:translateX(140px);}}
+.page-hero .section-inner{position:relative;}
 .page-title{font-size:clamp(2.2rem,5vw,3.2rem);}
+.page-title .line{display:block;overflow:hidden;}
+.page-title .line span{display:inline-block;transform:translateY(110%);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;}
+.page-title .line:nth-child(2) span{animation-delay:.12s;color:var(--accent);}
+@keyframes rise{to{transform:translateY(0);}}
+.page-sub{margin-top:14px;color:var(--text-dim);max-width:52ch;opacity:0;animation:fadeIn .6s .5s forwards;}
+@keyframes fadeIn{to{opacity:1;}}
+
+/* FILTERS */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:30px;}
+.filter-btn{
+  font-family:inherit;font-size:.88rem;font-weight:500;color:var(--text-dim);
+  background:transparent;border:1px solid var(--line);border-radius:100px;padding:8px 18px;cursor:pointer;
+  transition:color .2s,border-color .2s,background .2s,transform .2s;
+}
+.filter-btn:hover{color:var(--text);border-color:rgba(94,234,212,.4);}
+.filter-btn:active{transform:scale(.96);}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#0f1117;font-weight:600;}
 
 /* PROJECTS */
-.projects-section{padding-top:60px;border-bottom:none;}
+.projects-section{padding-top:50px;border-bottom:none;}
 .project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
 .project-card.featured{grid-column:1 / -1;display:grid;grid-template-columns:1.1fr 1fr;}
-.project-card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .25s,border-color .25s;display:flex;flex-direction:column;}
-.project-card:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.4);}
-
-.project-thumb{
-  background:linear-gradient(140deg,var(--bg-3),var(--bg-2));
-  aspect-ratio:16/9;
-  position:relative;
-  display:flex;
-  align-items:flex-end;
-  padding:16px;
-  overflow:hidden;
+.project-card{
+  position:relative;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  display:flex;flex-direction:column;
+  opacity:0;transform:translateY(24px) scale(.98);
+  animation:cardIn .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0) * 90ms);
+  transition:transform .25s,border-color .25s,box-shadow .25s;
 }
+@keyframes cardIn{to{opacity:1;transform:none;}}
+.project-card:hover{transform:translateY(-6px);border-color:rgba(94,234,212,.45);box-shadow:0 22px 40px -24px rgba(94,234,212,.35);}
+/* cursor spotlight (follows the mouse inside the card) */
+.project-card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(94,234,212,.10),transparent 60%);
+}
+.project-card:hover::after{opacity:1;}
+
+.project-thumb{background:linear-gradient(140deg,var(--bg-3),var(--bg-2));aspect-ratio:16/9;position:relative;display:flex;align-items:flex-end;padding:16px;overflow:hidden;}
 .project-card.featured .project-thumb{aspect-ratio:auto;min-height:320px;}
+.project-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease;}
+.project-card:hover .project-thumb img{transform:scale(1.07);}
+.thumb-fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:3.4rem;font-weight:700;color:rgba(94,234,212,.28);background:linear-gradient(140deg,rgba(94,234,212,.08),rgba(129,140,248,.12));}
 
-.project-thumb img{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
-  transition:transform .4s ease;
-}
-.project-card:hover .project-thumb img{transform:scale(1.05);}
+.project-badge{position:relative;z-index:2;background:rgba(15,17,23,.75);backdrop-filter:blur(6px);color:var(--accent);font-size:.78rem;padding:5px 12px;border-radius:100px;font-weight:600;border:1px solid rgba(94,234,212,.4);}
 
-.project-badge{
-  position:relative;
-  z-index:2;
-  background:rgba(15,17,23,.75);
-  backdrop-filter:blur(6px);
-  color:var(--accent);
-  font-size:.78rem;
-  padding:5px 12px;
-  border-radius:100px;
-  font-weight:600;
-  border:1px solid rgba(94,234,212,.4);
-}
-
-.project-body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1;}
+.project-body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1;position:relative;z-index:1;}
 .project-body h3{font-size:1.2rem;}
 .project-body p{color:var(--text-dim);font-size:.92rem;flex:1;}
 .tags{display:flex;gap:8px;flex-wrap:wrap;}
 .tags span{font-size:.78rem;padding:4px 10px;border-radius:100px;background:rgba(255,255,255,.06);color:var(--text-dim);}
-.project-links{display:flex;gap:18px;margin-top:6px;flex-wrap:wrap;}
-.project-links a{font-size:.88rem;color:var(--accent);}
-.project-links a:hover{text-decoration:underline;}
+.project-links{display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;}
+.project-links a{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;padding:8px 16px;border-radius:100px;transition:transform .2s,background .2s,border-color .2s;}
+.project-links a .arrow{display:inline-block;transition:transform .2s;}
+.project-links a:hover .arrow{transform:translateX(4px);}
+.link-live{background:linear-gradient(100deg,var(--accent),var(--accent-2));color:#0f1117;}
+.link-live:hover{transform:translateY(-2px);}
+.link-repo{border:1px solid var(--line);color:var(--text);}
+.link-repo:hover{border-color:var(--accent);color:var(--accent);}
 
+@media (max-width:1000px){.project-grid{grid-template-columns:repeat(2,1fr);}}
 @media (max-width:900px){
   section{padding:70px 0;}
   .page-hero{padding:56px 0 32px;}
-  .project-grid{grid-template-columns:1fr;}
   .project-card.featured{grid-template-columns:1fr;}
   .project-card.featured .project-thumb{min-height:240px;}
 }
+@media (max-width:680px){.project-grid{grid-template-columns:1fr;}}
 @media (max-width:760px){
   .section-inner,.nav-inner{padding:0 20px;}
   .nav-inner{padding-top:14px;padding-bottom:14px;}
   .logo{font-size:1rem;}
   section{padding:56px 0;}
   .page-hero{padding:44px 0 28px;}
-  .page-title{font-size:clamp(1.8rem,8vw,2.4rem);}
   .project-body{padding:18px;}
   .project-card.featured .project-thumb{min-height:200px;}
 }
@@ -168,22 +166,20 @@ footer{text-align:center;padding:26px;color:var(--text-dim);font-size:.85rem;}
   .project-thumb{padding:12px;}
   .tags span{font-size:.72rem;}
 }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;}
+  .project-card,.page-sub,.page-title .line span{opacity:1;transform:none;}
+}
 </style>
 </head>
 <body>
 
 <header class="navbar">
   <div class="nav-inner">
-    <!-- ⭐ ANIMATED LOGO -->
     <a href="index.html" class="logo" aria-label="Nawal Najam">
-      <span class="word">
-        <span>N</span><span>a</span><span>w</span><span>a</span><span>l</span>
-      </span>
-      <span class="word accent-word">
-        <span>N</span><span>a</span><span>j</span><span>a</span><span>m</span>
-      </span>
+      <span class="word"><span>N</span><span>a</span><span>w</span><span>a</span><span>l</span></span>
+      <span class="word accent-word"><span>N</span><span>a</span><span>j</span><span>a</span><span>m</span></span>
     </a>
-
     <nav class="nav-links">
       <a href="index.html" data-page="index">Home</a>
       <a href="about.html" data-page="about">About</a>
@@ -212,96 +208,152 @@ footer{text-align:center;padding:26px;color:var(--text-dim);font-size:.85rem;}
 <section class="page-hero">
   <div class="section-inner">
     <div class="eyebrow">Projects</div>
-    <h1 class="page-title">Things I've built.</h1>
+    <h1 class="page-title"><span class="line"><span>Things I've built,</span></span><span class="line"><span>live and on GitHub.</span></span></h1>
+    <p class="page-sub">Web and mobile apps I've designed and built. Open a live demo or read the code.</p>
   </div>
 </section>
 
 <section class="projects-section">
   <div class="section-inner">
-    <div class="project-grid">
-
-      <!-- ⭐ FEATURED — Car Trade Hub -->
-      <article class="project-card featured">
-        <div class="project-thumb">
-          <img src="assests/ban.png" alt="Car Trade Hub banner"
-               onerror="this.style.display='none';">
-          <span class="project-badge">Final Year Project</span>
-        </div>
-        <div class="project-body">
-          <h3>Car Trade Hub</h3>
-          <p>A full-stack marketplace where users can buy and sell cars. Features secure authentication, real-time listings, advanced search filters, image uploads, and an admin dashboard for moderation. Built as my Final Year Project — from research and design through to a fully working, demoable product.</p>
-          <div class="tags">
-            <span>Next.js</span><span>Node.js</span><span>MongoDB</span><span>Tailwind</span>
-          </div>
-          <div class="project-links">
-            <a href="index.html#home">▶ Watch Demo</a>
-            <a href="https://github.com/nawalnajam/fyp" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- PROJECT 2 -->
-      <article class="project-card">
-        <div class="project-thumb">
-          <img src="assests/e.jpeg" alt="Project 2"
-               onerror="this.style.display='none';">
-        </div>
-        <div class="project-body">
-          <h3>E-commerce Website</h3>
-         
-          <div class="tags">
-            <span>React</span><span>Firebase</span>
-          </div>
-          <div class="project-links">
-            <a href="#">Live Demo →</a>
-            <a href="https://github.com/nawalnajam/ecommerce-fullstack-design" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- PROJECT 3 -->
-      <article class="project-card">
-        <div class="project-thumb">
-          <img src="assests/2.jpeg" alt="Project Three"
-               onerror="this.style.display='none';">
-        </div>
-        <div class="project-body">
-          <h3>Website-project</h3>
-          
-          <div class="tags">
-            <span>Python</span><span>Flask</span>
-          </div>
-          <div class="project-links">
-            <a href="#">Live Demo →</a>
-            <a href="https://github.com/nawalnajam/Nexus" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
-
-      <!-- PROJECT 4 -->
-      <article class="project-card">
-        <div class="project-thumb">
-          <img src="assests/p.jpeg" alt="Project Four"
-               onerror="this.style.display='none';">
-        </div>
-        <div class="project-body">
-          <h3>Mall Project</h3>
-          
-          <div class="tags">
-            <span>JavaScript</span><span>API</span>
-          </div>
-          <div class="project-links">
-            <a href="#">Live Demo →</a>
-            <a href="https://github.com/nawalnajam/my-project" target="_blank" rel="noopener">GitHub →</a>
-          </div>
-        </div>
-      </article>
-
-    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    <div class="project-grid" id="projectGrid"></div>
   </div>
 </section>
 
 <footer>© 2026 Nawal Najam. All rights reserved.</footer>
+
+<script>
+/* =====================================================
+   PROJECTS DATA — edit only this array to add or change projects.
+   live   = Vercel link (leave '' to hide the Live Demo button)
+   github = GitHub repo link (leave '' to hide the GitHub button)
+   cat    = filter categories
+   image  = path to thumbnail (leave '' to show a letter placeholder)
+   ===================================================== */
+const PROJECTS = [
+  {
+    title: "Car Trade Hub",
+    featured: true,
+    badge: "Final Year Project",
+    desc: "A full-stack marketplace where users can buy and sell cars. Features secure authentication, real-time listings, advanced search filters, image uploads, and an admin dashboard for moderation. Built as my Final Year Project, from research and design through to a fully working, demoable product.",
+    tags: ["Next.js", "Node.js", "MongoDB", "Tailwind"],
+    cat: ["Full-Stack"],
+    image: "assests/ban.png",
+    live: "",   // TODO: add Vercel link
+    github: "https://github.com/nawalnajam/fyp",
+    video: "index.html#home"
+  },
+  {
+    title: "Nexus",
+    desc: "A platform that connects entrepreneurs with investors. Built with the MERN stack and deployed to production.",
+    tags: ["MongoDB", "Express", "React", "Node.js"],
+    cat: ["Full-Stack"],
+    image: "assests/2.jpeg",
+    live: "https://nexus-3i7a.vercel.app/login",   // TODO: add Vercel link
+    github: "https://github.com/nawalnajam/Nexus"
+  },
+  {
+    title: "  Mini-Mall",
+    desc: "An all-in one Mall with a React Native client and a Node.js backend.",
+    tags: ["React Native", "Node.js", "MongoDB"],
+    cat: ["Frontend"],
+    image: "assests/mall.png",
+    live: "https://mini-mall-peach.vercel.app/",   // TODO: add link if it has a web build
+    github: "https://github.com/nawalnajam/mini-mall"  // TODO: add GitHub link
+  },
+  {
+    title: "Concordia Collage Website Clone",
+    desc: "A personal finance app with AI receipt scanning and smart categorization, built with React Native and Expo.",
+    tags: ["React Native", "Express.js", "Node.js"],
+    cat: ["Web-app"],
+    image: "assests/c.png",
+    live: "https://concordia-green.vercel.app/",
+    github: "https://github.com/nawalnajam/concordia"  // TODO: add GitHub link
+  },
+  {
+    title: "E-commerce Website",
+    desc: "A responsive online store with product listings, cart and checkout flow.",   // TODO: edit description
+    tags: ["React", "Firebase"],
+    cat: ["Full-Stack"],
+    image: "assests/e.jpeg",
+    live: "https://ecommerce-fullstack-design-hazel-gamma.vercel.app/",   
+    github: "https://github.com/nawalnajam/ecommerce-fullstack-design"
+  },
+  {
+    title: "AI/ML Projects",
+    desc: "",
+    tags: ["JavaScript", "API"],
+    cat: ["Frontend"],
+    image: "assests/p.jpeg",
+    live: "",   
+    github: "https://github.com/nawalnajam/my-project"
+  }
+];
+
+const grid = document.getElementById('projectGrid');
+const filtersEl = document.getElementById('filters');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function cardHTML(p, i, showFeatured) {
+  const isFeatured = p.featured && showFeatured;
+  const thumb = p.image
+    ? `<img src="${esc(p.image)}" alt="${esc(p.title)} preview" loading="lazy" onerror="this.remove();">`
+    : '';
+  const fallback = `<div class="thumb-fallback" aria-hidden="true">${esc(p.title.charAt(0))}</div>`;
+  const links = [
+    p.live ? `<a class="link-live" href="${esc(p.live)}" target="_blank" rel="noopener">Live Demo <span class="arrow">→</span></a>` : '',
+    p.video ? `<a class="link-repo" href="${esc(p.video)}">▶ Watch Demo</a>` : '',
+    p.github ? `<a class="link-repo" href="${esc(p.github)}" target="_blank" rel="noopener">GitHub <span class="arrow">→</span></a>` : ''
+  ].join('');
+  return `
+    <article class="project-card${isFeatured ? ' featured' : ''}" style="--i:${i}">
+      <div class="project-thumb">
+        ${fallback}${thumb}
+        ${p.badge ? `<span class="project-badge">${esc(p.badge)}</span>` : ''}
+      </div>
+      <div class="project-body">
+        <h3>${esc(p.title)}</h3>
+        <p>${esc(p.desc)}</p>
+        <div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        <div class="project-links">${links}</div>
+      </div>
+    </article>`;
+}
+
+function render(filter) {
+  const list = PROJECTS.filter(p => filter === 'All' || p.cat.includes(filter));
+  // featured layout only on "All"
+  grid.innerHTML = list.map((p, i) => cardHTML(p, i, filter === 'All')).join('');
+}
+
+function buildFilters() {
+  const cats = ['All', ...new Set(PROJECTS.flatMap(p => p.cat))];
+  filtersEl.innerHTML = cats.map((c, i) =>
+    `<button class="filter-btn${i === 0 ? ' active' : ''}" data-cat="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`
+  ).join('');
+  filtersEl.addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    filtersEl.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn);
+    });
+    render(btn.dataset.cat);
+  });
+}
+
+// cursor spotlight on cards
+grid.addEventListener('pointermove', e => {
+  const card = e.target.closest('.project-card');
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
+
+buildFilters();
+render('All');
+</script>
 <script src="js/script.js"></script>
 </body>
 </html>
